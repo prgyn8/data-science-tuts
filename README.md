@@ -18,7 +18,7 @@ From the project root (with [uv](https://docs.astral.sh/uv/) or your Python env)
 ```bash
 uv sync
 cd marimo
-uv run marimo edit onehot_encode.py
+uv run onehot_encode.py
 ```
 
 Use `boxplot_and_skew.py` instead of `onehot_encode.py` for lesson 2. Notebooks load data from `marimo/data/ecommerce_dataset.csv` 📁.
