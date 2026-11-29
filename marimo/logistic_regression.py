@@ -70,7 +70,15 @@ def _(mo):
     So the model is punished heavily when it is **confident and wrong**.
 
     **Why not use Mean Squared Error?** With the sigmoid, MSE gives a bumpy (non-convex) cost surface, and gradient descent can get stuck. Log loss is **convex**, so it has a single minimum.
+
+    Log Loss strongly penalizes confident but incorrect predictions.
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.image("public/image_1.png")
     return
 
 
@@ -142,8 +150,13 @@ def _(np):
 @app.cell
 def _():
     from sklearn.datasets import load_breast_cancer
-    import pandas as pd
 
+    return (load_breast_cancer,)
+
+
+@app.cell
+def _(load_breast_cancer):
+    import pandas as pd
     data = load_breast_cancer()
 
     pd.DataFrame(data.data, columns=data.feature_names)
@@ -152,22 +165,29 @@ def _():
 
 @app.cell
 def _(data):
-    from sklearn.model_selection import train_test_split
+    data.target
+    return
 
-    x_train, x_test, y_train, y_test = train_test_split(data.data, data.target, 
-                                                       train_size=0.8, random_state=1)
 
+@app.cell
+def _(data):
+    from sklearn.model_selection import train_test_split 
+
+    x_train, x_test, y_train, y_test = train_test_split(data.data, data.target, train_size=0.8, random_state=1)
+
+    x_train.shape
     return x_test, x_train, y_test, y_train
 
 
 @app.cell
 def _(x_train, y_train):
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import StandardScaler
     from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.pipeline import make_pipeline
 
     pipe = make_pipeline(StandardScaler(), LogisticRegression())
     pipe.fit(x_train, y_train)
+
     return (pipe,)
 
 
@@ -180,8 +200,26 @@ def _(y_pred):
 @app.cell
 def _(pipe, x_test):
     y_pred = pipe.predict(x_test)
-    y_prob = pipe.predict_proba(x_test)
-    return y_pred, y_prob
+
+    pipe.predict_proba(x_test).round(2)
+    return (y_pred,)
+
+
+@app.cell
+def _(pipe, x_test):
+    scores = pipe.decision_function(x_test)
+    return (scores,)
+
+
+@app.cell
+def _(scores):
+    import numpy as np
+    def sigmoid(scores):
+        return 1 / (1 + np.exp(-scores))
+
+
+    sigmoid(scores).round(2)
+    return (np,)
 
 
 @app.cell
@@ -199,21 +237,8 @@ def _(classification_report, y_pred, y_test):
 
 
 @app.cell
-def _(pipe, x_test):
-    import numpy as np
-
-    scores = pipe.decision_function(x_test).round(2)
-
-    def sigmoid(scores):
-        return 1 / (1 + np.exp(-scores))
-
-    sigmoid(scores).round(2)
-    return np, scores
-
-
-@app.cell
-def _(confusion_matrix, y_pred, y_test):
-    confusion_matrix(y_test, y_pred)
+def _(plot_logistic_curve, scores, y_test):
+    plot_logistic_curve(scores, y_test)
     return
 
 
@@ -287,6 +312,12 @@ def _(mo):
     - Sensitive to outliers and highly correlated features (regularisation helps).
     - With imbalanced classes, accuracy can be misleading, so check precision, recall and AUC.
     """)
+    return
+
+
+@app.cell
+def _(confusion_matrix, y_pred, y_test):
+    confusion_matrix(y_test, y_pred)
     return
 
 
